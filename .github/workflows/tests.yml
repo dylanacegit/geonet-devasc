@@ -19,8 +19,28 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -c "import flask, dotenv, requests, ncclient, waitress, xmlrunner"
       - run: python -m unittest discover -s tests -v
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements-dev.txt 'playwright>=1.50,<2'
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --prefix .local/browser-assets --no-save leaflet@1.9.4
+      - run: python -m unittest discover -s e2e -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-screenshots
+          path: reports/browser/
+          retention-days: 14
   release:
-    needs: tests
+    needs: [tests, browser]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -36,9 +56,9 @@ jobs:
             const version = fs.readFileSync('VERSION', 'utf8').trim();
             if (!/^0\.[0-9]+\.[0-9]+$/.test(version)) throw new Error('Expected a pre-1.0 academic release');
             const {owner, repo} = context.repo;
+            // GITHUB_TOKEN tags only the tested current commit. Historical snapshots
+            // are retained as milestone branches; no broader token is required.
             const milestones = [
-              {tag: 'v0.1.0', sha: '7e71acc677dd4412529689f1bf3d24063c1a3279',
-               body: 'Initial GeoNet application. Existing baseline labeled retrospectively; no backdated work. 32 Python tests passed on Python 3.12 and 3.14. External services and Jenkins were not verified.'},
               {tag: `v${version}`, sha: context.sha,
                body: fs.readFileSync('CHANGELOG.md', 'utf8') + '\n\nAutomated Python tests passed for this release. See docs/VALIDATION.md for verification boundaries. Live Cisco, Webex and Jenkins operation require separate evidence.'}
             ];

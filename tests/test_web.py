@@ -9,7 +9,7 @@ WEB_DEPS = all(importlib.util.find_spec(name) for name in ("flask", "dotenv"))
 class DashboardTests(unittest.TestCase):
     def setUp(self):
         from geonet.web import create_app
-        self.app = create_app({"TESTING":True, "SECRET_KEY":"tests-only", "WEBEX_ACCESS_TOKEN":"", "WEBEX_ROOM_ID":"", "NETCONF_HOST":"", "NETCONF_USERNAME":"", "NETCONF_PASSWORD":""})
+        self.app = create_app({"TESTING":True, "GEONET_DEMO":False, "SECRET_KEY":"tests-only", "WEBEX_ACCESS_TOKEN":"", "WEBEX_ROOM_ID":"", "NETCONF_HOST":"", "NETCONF_USERNAME":"", "NETCONF_PASSWORD":""})
         self.client = self.app.test_client()
         self.client.get("/")
         with self.client.session_transaction() as session:

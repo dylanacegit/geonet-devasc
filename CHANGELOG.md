@@ -2,6 +2,14 @@
 
 Versions describe actual repository changes. They do not certify live service availability.
 
+## 0.3.0 — Rehearsal and browser verification
+
+- Added explicit synthetic demo mode with IPv4/IPv6 samples, missing-coordinate behavior, sample YANG XML and a Webex preview that never sends.
+- Added lookup JSON downloads with source, mode and version labels.
+- Added browser integration tests for desktop/mobile, map markers, failure recovery, exports and previews.
+- Added HTTPS transport regression tests and a video/version-control guide.
+- Release tagging now also requires browser tests to pass.
+
 ## 0.2.0 — Readiness and installation
 
 - Added version display and credential-free configuration status.

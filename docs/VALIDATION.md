@@ -31,3 +31,9 @@ Package installation could not reach PyPI from the authoring workspace because D
 - Record real teamwork and code-review evidence, and complete the final demonstration.
 
 The presence of a Jenkinsfile or workflow definition is not evidence that a Jenkins job has run. GitHub Actions, when run, provides supplemental evidence only. No live credentials or messages are used by automated tests.
+# Versioned verification
+
+- v0.2.0: PR #1 passed its Python 3.12 and 3.14 checks (39 tests per runtime): https://github.com/dylanacegit/geonet-devasc/actions/runs/47728247206
+- v0.3.0 suite: 56 Python unit/route tests and 6 Chromium browser tests. Consult the corresponding PR checks and release workflow for executed results.
+- Browser checks use the real Flask server in explicit demo mode, the actual Leaflet library, and placeholder tiles. They cover IPv4/IPv6, invalid input, missing coordinates, preview, JSON export and mobile overflow. They do not establish live external-service success.
+- This workspace cannot currently download dependencies or Jenkins because outbound name resolution fails. No local Jenkins server or authenticated Cisco/Webex environment was provisioned. Account setup and live evidence remain pending in SETUP.md.

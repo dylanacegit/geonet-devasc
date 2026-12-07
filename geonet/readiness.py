@@ -10,7 +10,7 @@ def readiness(config):
 
     return {
         "version": VERSION,
-        "mode": "live",
+        "mode": "demo" if config.get("GEONET_DEMO") else "live",
         "geolocation": {"configured": True, "verified": False,
                         "detail": "ipapi.co HTTPS lookup; availability is checked on each lookup."},
         "netconf": {"configured": configured(("NETCONF_HOST", "NETCONF_USERNAME", "NETCONF_PASSWORD")),
