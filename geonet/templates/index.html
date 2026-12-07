@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf }}">
+  <title>GeoNet | Network inspection</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="/">Geo<span>Net</span><small>NETWORK INSPECTION</small></a><span class="lab-tag">Academic laboratory</span></header>
+  <main>
+    <div class="intro"><p class="eyebrow">AN ADDRESS. A CLEARER PICTURE.</p><h1>Explore your network.</h1><p>Locate a public IP address and inspect your authorized lab device in one workspace.</p></div>
+    <section class="panel search-panel" aria-labelledby="lookup-heading">
+      <h2 id="lookup-heading">Public IP lookup</h2>
+      <form id="lookup-form"><label for="ip">IPv4 or IPv6 address</label><div class="input-row"><input id="ip" name="ip" autocomplete="off" spellcheck="false" maxlength="64" placeholder="e.g. 8.8.8.8" required aria-describedby="lookup-help"><button type="submit" id="lookup-button">Look up address <span aria-hidden="true">&rarr;</span></button></div><p id="lookup-help" class="muted">Enter one public address. Private and local addresses are not geolocation targets.</p></form>
+      <p id="lookup-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <div class="results-layout">
+      <section class="panel details" aria-labelledby="details-heading"><div class="section-top"><h2 id="details-heading">Address details</h2><span id="ip-version" class="tag">Awaiting lookup</span></div><p class="address" id="result-ip">No address selected</p>
+        <dl id="result-details"><div><dt>City</dt><dd data-field="city">&mdash;</dd></div><div><dt>Region</dt><dd data-field="region">&mdash;</dd></div><div><dt>Country</dt><dd data-field="country_name">&mdash;</dd></div><div><dt>Timezone</dt><dd data-field="timezone">&mdash;</dd></div><div><dt>Network organization</dt><dd data-field="org">&mdash;</dd></div><div><dt>ASN</dt><dd data-field="asn">&mdash;</dd></div><div><dt>Latitude</dt><dd data-field="latitude">&mdash;</dd></div><div><dt>Longitude</dt><dd data-field="longitude">&mdash;</dd></div></dl>
+        <button id="notify-button" class="secondary" data-configured="{{ 'true' if webex_ready else 'false' }}" disabled>Send summary to Webex</button><p class="muted">{{ 'Sends to the configured team space when selected.' if webex_ready else 'Webex setup required: configure the server token and space ID.' }}</p><p id="notify-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="panel map-panel" aria-labelledby="map-heading"><div class="section-top"><h2 id="map-heading">Geographic view</h2><span class="tag">Approximate location</span></div><div id="map" aria-label="Map showing the location returned for the looked-up IP address"></div><p id="map-status" class="muted">Run a lookup to place a marker. IP location is not a verified physical address.</p></section>
+    </div>
+    <section class="panel device-panel" aria-labelledby="device-heading"><div class="section-top"><div><p class="eyebrow">AUTHORIZED LAB DEVICE</p><h2 id="device-heading">Interface inventory</h2></div><button id="device-button" class="secondary" {% if not netconf_ready %}disabled{% endif %}>Retrieve interfaces</button></div><p class="muted">Read-only NETCONF retrieval using the ietf-interfaces YANG model. {{ 'The configured sandbox is ready for a connection attempt.' if netconf_ready else 'Configure the sandbox host, username, password, and verified SSH host key to connect.' }}</p><p id="device-status" class="status" role="status" aria-live="polite"></p><div class="table-scroll"><table><caption class="sr-only">Interfaces returned by the configured NETCONF device</caption><thead><tr><th>Interface</th><th>Description</th><th>Enabled</th><th>Admin status</th><th>Operational status</th></tr></thead><tbody id="interfaces"><tr><td colspan="5" class="empty">No device information retrieved yet.</td></tr></tbody></table></div></section>
+    <footer>GeoNet &middot; IT26210 DEVASC <span>Geolocation is approximate. Device access is read-only.</span></footer>
+  </main>
+</body>
+</html>
