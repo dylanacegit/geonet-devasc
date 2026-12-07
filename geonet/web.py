@@ -10,6 +10,7 @@ from werkzeug.exceptions import HTTPException
 
 from .services import ServiceError, inspect_device, lookup_ip, send_webex
 from .readiness import VERSION, readiness
+from . import demo
 
 
 def create_app(test_config=None):
@@ -27,6 +28,7 @@ def create_app(test_config=None):
         NETCONF_USERNAME=os.getenv("NETCONF_USERNAME", ""),
         NETCONF_PASSWORD=os.getenv("NETCONF_PASSWORD", ""),
         NETCONF_TIMEOUT=os.getenv("NETCONF_TIMEOUT", "15"),
+        GEONET_DEMO=os.getenv("GEONET_DEMO", "false").lower() == "true",
     )
     if test_config:
         app.config.update(test_config)
@@ -62,9 +64,11 @@ def create_app(test_config=None):
     @app.get("/")
     def index():
         session.setdefault("csrf", secrets.token_urlsafe(32))
-        return render_template("index.html", csrf=session["csrf"], version=VERSION, readiness=readiness(app.config),
-            webex_ready=bool(app.config["WEBEX_ACCESS_TOKEN"] and app.config["WEBEX_ROOM_ID"]),
-            netconf_ready=bool(app.config["NETCONF_HOST"] and app.config["NETCONF_USERNAME"] and app.config["NETCONF_PASSWORD"]))
+        current = readiness(app.config)
+        return render_template("index.html", csrf=session["csrf"], version=VERSION, readiness=current,
+            demo_mode=app.config["GEONET_DEMO"],
+            webex_ready=app.config["GEONET_DEMO"] or current["webex"]["configured"],
+            netconf_ready=app.config["GEONET_DEMO"] or current["netconf"]["configured"])
 
     @app.get("/health")
     def health():
@@ -80,9 +84,19 @@ def create_app(test_config=None):
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             raise ServiceError("Send an object containing an IP address.", 400)
-        result = lookup_ip(data.get("ip"), app.config["IPAPI_KEY"])
+        result = demo.lookup(data.get("ip")) if app.config["GEONET_DEMO"] else lookup_ip(data.get("ip"), app.config["IPAPI_KEY"])
         session["lookup"] = result
         return jsonify(result)
+
+    @app.get("/api/export")
+    def export_lookup():
+        result = session.get("lookup")
+        if not result:
+            raise ServiceError("Complete a successful lookup before exporting.", 400)
+        response = jsonify(application="GeoNet", version=VERSION,
+                           mode="demo" if app.config["GEONET_DEMO"] else "live", lookup=result)
+        response.headers["Content-Disposition"] = 'attachment; filename="geonet-lookup.json"'
+        return response
 
     @app.post("/api/notify")
     def notify():
@@ -90,10 +104,14 @@ def create_app(test_config=None):
         result = session.get("lookup")
         if not result:
             raise ServiceError("Complete a successful lookup before sending a summary.", 400)
+        if app.config["GEONET_DEMO"]:
+            return jsonify(demo.notification(result))
         return jsonify(send_webex(result, app.config["WEBEX_ACCESS_TOKEN"], app.config["WEBEX_ROOM_ID"]))
 
     @app.post("/api/device")
     def device():
+        if app.config["GEONET_DEMO"]:
+            return jsonify(demo.device())
         return jsonify(inspect_device(app.config))
 
     return app

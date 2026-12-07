@@ -1,5 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
+const demoMode = document.body.dataset.mode === "demo";
 let map = null;
 let marker = null;
 function status(id, message, error = false) {
@@ -27,6 +28,9 @@ function clearResult() {
   $("ip-version").textContent = "Awaiting lookup";
   document.querySelectorAll("[data-field]").forEach(node => {node.textContent = "—";});
   $("notify-button").disabled = true;
+  $("export-button").disabled = true;
+  $("notify-preview").hidden = true;
+  $("notify-preview").textContent = "";
   if (marker && map) {map.removeLayer(marker); marker = null;}
   status("notify-status", "");
   status("map-status", "Run a lookup to place a marker. IP location is not a verified physical address.");
@@ -49,25 +53,30 @@ $("lookup-form").addEventListener("submit", async event => {
       const popup = document.createElement("span"); popup.textContent = `${result.ip} · Approximate location`;
       marker = L.marker([result.latitude, result.longitude]).addTo(map).bindPopup(popup);
       map.setView([result.latitude, result.longitude], 8);
-      status("map-status", "Coordinates supplied by ipapi.co. This is an approximate location.");
+      status("map-status", result.simulated ? "Synthetic demo coordinates; not the actual location of this IP." : "Coordinates supplied by ipapi.co. This is an approximate location.");
     } else status("map-status", map ? "The provider did not return complete coordinates; no marker is shown." : "Map unavailable. Refer to the coordinate values in the address details.");
     $("notify-button").disabled = $("notify-button").dataset.configured !== "true";
-    status("lookup-status", "Lookup complete. Source: ipapi.co.");
+    $("export-button").disabled = false;
+    status("lookup-status", `Lookup complete. Source: ${result.source}.`);
   } catch (error) { status("lookup-status", error.message, true); }
   finally { $("lookup-button").disabled = false; $("ip").disabled = false; }
 });
 $("notify-button").addEventListener("click", async () => {
   $("notify-button").disabled = true;
   $("lookup-button").disabled = true; $("ip").disabled = true;
-  status("notify-status", "Sending the displayed summary…");
-  try { await post("/api/notify"); status("notify-status", "Summary sent to the configured Webex space."); }
+  status("notify-status", demoMode ? "Preparing a local preview." : "Sending the displayed summary.");
+  try {
+    const result = await post("/api/notify");
+    status("notify-status", result.simulated ? "Demo preview only. No message was sent." : "Summary sent to the configured Webex space.");
+    if (result.simulated) { $("notify-preview").textContent = result.preview; $("notify-preview").hidden = false; }
+  }
   catch (error) {status("notify-status", error.message, true);}
   finally { $("notify-button").disabled = false; $("lookup-button").disabled = false; $("ip").disabled = false; }
 });
 $("device-button").addEventListener("click", async () => {
   $("device-button").disabled = true;
   $("interfaces").replaceChildren();
-  status("device-status", "Connecting to the authorized sandbox…");
+  status("device-status", demoMode ? "Loading synthetic interface data." : "Connecting to the authorized sandbox.");
   try {
     const result = await post("/api/device");
     result.interfaces.forEach(item => {
@@ -76,8 +85,9 @@ $("device-button").addEventListener("click", async () => {
         const cell = document.createElement("td"); cell.textContent = item[key] ?? "Unavailable"; row.appendChild(cell);
       }); $("interfaces").appendChild(row);
     });
-    status("device-status", `${result.interfaces.length} interfaces retrieved. NETCONF get; no configuration changes.`);
+    status("device-status", result.simulated ? `${result.interfaces.length} sample interfaces loaded. No NETCONF connection was made.` : `${result.interfaces.length} interfaces retrieved. NETCONF get; no configuration changes.`);
     if (!result.interfaces.length) status("device-status", "The device returned no interface entries for the supported model.");
   } catch (error) { status("device-status", error.message, true); }
   finally { $("device-button").disabled = false; }
 });
+$("export-button").addEventListener("click", () => { window.location.assign("/api/export"); });

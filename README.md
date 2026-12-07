@@ -106,3 +106,14 @@ OpenStreetMap attribution remains visible on the map. Follow the [tile policy](h
 # Versioned milestones
 
 See [CHANGELOG.md](CHANGELOG.md) for actual changes and [docs/SETUP.md](docs/SETUP.md) for live integration requirements. Feature branches are merged through pull requests after automated tests. Tested `main` versions receive immutable annotated tags and GitHub prereleases; these are code milestones, not claims that external services were verified.
+
+For a labeled rehearsal without Cisco/Webex credentials:
+
+```powershell
+./scripts/setup.ps1
+./scripts/start.ps1 -Demo
+```
+
+Demo mode uses synthetic fixtures for three sample addresses, parses local YANG-model XML and previews notifications without sending. Leaflet and map tiles still need internet; missing map assets do not block address details. `./scripts/start.ps1` starts live mode. Read the [video and version-control guide](docs/VIDEO_GUIDE.md) before recording.
+
+The browser suite runs in GitHub Actions and checks actual Flask/JavaScript interaction with synthetic services and placeholder map tiles. Its screenshots are available in the workflow artifacts; they are UI test evidence, not proof of a live Cisco or Webex connection.
