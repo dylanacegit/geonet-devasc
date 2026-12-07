@@ -10,6 +10,12 @@ This project includes a working pipeline definition; an installed Jenkins server
 ./scripts/start-jenkins.ps1 -WarPath 'C:\path\to\jenkins.war'
 ```
 
+If the `java` command on PATH hangs or selects an incompatible runtime, supply the installed executable explicitly. The development computer's JDK 25.0.1 executable was verified with `-version`; this is a runtime check, not a Jenkins build:
+
+```powershell
+./scripts/start-jenkins.ps1 -WarPath '.local/jenkins.war' -JavaPath 'C:\Program Files\Java\jdk-25\bin\java.exe'
+```
+
 4. Open http://127.0.0.1:8081. Follow the normal unlock wizard, install suggested plugins (including Git, Pipeline and JUnit), and create your own administrator. Do not record the unlock password or disable authentication. Jenkins uses port 8081 so GeoNet can keep port 8080.
 5. In Jenkins Credentials, add a GitHub credential that can read this **private** repository. Use your username and a fine-grained access token limited to repository Contents read access, or an appropriately scoped GitHub App credential. The ChatGPT connector login is not a credential available to Jenkins. Never put a token in the repository URL, Jenkinsfile or console commands.
 6. Create a **Pipeline** job named `GeoNet`. Choose **Pipeline script from SCM**, Git, repository `https://github.com/dylanacegit/geonet-devasc.git`, your stored credential, branch `*/main`, script path `Jenkinsfile`.
