@@ -19,3 +19,42 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -c "import flask, dotenv, requests, ncclient, waitress, xmlrunner"
       - run: python -m unittest discover -s tests -v
+  release:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: geonet-release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag tested milestones and publish release notes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const version = fs.readFileSync('VERSION', 'utf8').trim();
+            if (!/^0\.[0-9]+\.[0-9]+$/.test(version)) throw new Error('Expected a pre-1.0 academic release');
+            const {owner, repo} = context.repo;
+            const milestones = [
+              {tag: 'v0.1.0', sha: '7e71acc677dd4412529689f1bf3d24063c1a3279',
+               body: 'Initial GeoNet application. Existing baseline labeled retrospectively; no backdated work. 32 Python tests passed on Python 3.12 and 3.14. External services and Jenkins were not verified.'},
+              {tag: `v${version}`, sha: context.sha,
+               body: fs.readFileSync('CHANGELOG.md', 'utf8') + '\n\nAutomated Python tests passed for this release. See docs/VALIDATION.md for verification boundaries. Live Cisco, Webex and Jenkins operation require separate evidence.'}
+            ];
+            for (const item of milestones) {
+              let exists = false;
+              try { await github.rest.git.getRef({owner, repo, ref: `tags/${item.tag}`}); exists = true; }
+              catch (error) { if (error.status !== 404) throw error; }
+              if (!exists) {
+                const tag = await github.rest.git.createTag({owner, repo, tag: item.tag,
+                  message: `GeoNet ${item.tag}\n\n${item.body}`, object: item.sha, type: 'commit'});
+                await github.rest.git.createRef({owner, repo, ref: `refs/tags/${item.tag}`, sha: tag.data.sha});
+              }
+              try { await github.rest.repos.getReleaseByTag({owner, repo, tag: item.tag}); }
+              catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.repos.createRelease({owner, repo, tag_name: item.tag,
+                  name: `GeoNet ${item.tag}`, body: item.body, prerelease: true});
+              }
+            }

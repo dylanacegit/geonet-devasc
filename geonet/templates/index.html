@@ -11,9 +11,10 @@
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-  <header><a class="brand" href="/">Geo<span>Net</span><small>NETWORK INSPECTION</small></a><span class="lab-tag">Academic laboratory</span></header>
+  <header><a class="brand" href="/">Geo<span>Net</span><small>NETWORK INSPECTION</small></a><span class="lab-tag">v{{ version }} &middot; Academic laboratory</span></header>
   <main>
     <div class="intro"><p class="eyebrow">AN ADDRESS. A CLEARER PICTURE.</p><h1>Explore your network.</h1><p>Locate a public IP address and inspect your authorized lab device in one workspace.</p></div>
+    <details class="panel setup-panel"><summary>Connection setup &amp; readiness</summary><p class="muted">Configured credentials do not confirm a successful connection. Live results appear only after an operation succeeds.</p><ul>{% for name in ['geolocation', 'netconf', 'webex'] %}<li><strong>{{ name|upper }}:</strong> {{ 'Configured; connection not verified' if readiness[name].configured else 'Setup required' }}. {{ readiness[name].detail }}</li>{% endfor %}</ul><p class="muted">Follow docs/SETUP.md in the repository. Keep passwords and tokens in the local .env file.</p></details>
     <section class="panel search-panel" aria-labelledby="lookup-heading">
       <h2 id="lookup-heading">Public IP lookup</h2>
       <form id="lookup-form"><label for="ip">IPv4 or IPv6 address</label><div class="input-row"><input id="ip" name="ip" autocomplete="off" spellcheck="false" maxlength="64" placeholder="e.g. 8.8.8.8" required aria-describedby="lookup-help"><button type="submit" id="lookup-button">Look up address <span aria-hidden="true">&rarr;</span></button></div><p id="lookup-help" class="muted">Enter one public address. Private and local addresses are not geolocation targets.</p></form>

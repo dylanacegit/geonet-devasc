@@ -6,8 +6,10 @@ import secrets
 
 from flask import Flask, jsonify, render_template, request, session
 from dotenv import load_dotenv
+from werkzeug.exceptions import HTTPException
 
 from .services import ServiceError, inspect_device, lookup_ip, send_webex
+from .readiness import VERSION, readiness
 
 
 def create_app(test_config=None):
@@ -33,7 +35,7 @@ def create_app(test_config=None):
     def verify_request():
         if request.method == "POST":
             expected, supplied = session.get("csrf", ""), request.headers.get("X-CSRF-Token", "")
-            if not expected or not hmac.compare_digest(expected, supplied):
+            if not expected or not supplied.isascii() or not hmac.compare_digest(expected, supplied):
                 return jsonify(error="Refresh the page before continuing."), 403
             if not request.is_json:
                 return jsonify(error="A JSON request is required."), 415
@@ -51,16 +53,26 @@ def create_app(test_config=None):
     def service_error(error):
         return jsonify(error=str(error)), error.status
 
+    @app.errorhandler(HTTPException)
+    def http_error(error):
+        if request.path.startswith("/api/"):
+            return jsonify(error=error.description), error.code
+        return error
+
     @app.get("/")
     def index():
         session.setdefault("csrf", secrets.token_urlsafe(32))
-        return render_template("index.html", csrf=session["csrf"],
+        return render_template("index.html", csrf=session["csrf"], version=VERSION, readiness=readiness(app.config),
             webex_ready=bool(app.config["WEBEX_ACCESS_TOKEN"] and app.config["WEBEX_ROOM_ID"]),
             netconf_ready=bool(app.config["NETCONF_HOST"] and app.config["NETCONF_USERNAME"] and app.config["NETCONF_PASSWORD"]))
 
     @app.get("/health")
     def health():
-        return jsonify(status="ok", application="GeoNet")
+        return jsonify(status="ok", application="GeoNet", version=VERSION)
+
+    @app.get("/api/status")
+    def configuration_status():
+        return jsonify(readiness(app.config))
 
     @app.post("/api/lookup")
     def lookup():
