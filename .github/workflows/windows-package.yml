@@ -1,0 +1,49 @@
+name: Windows offline dependencies
+on:
+  workflow_dispatch:
+  push:
+    branches: [build/windows-offline-package]
+    paths:
+      - '.github/workflows/windows-package.yml'
+      - 'requirements*.txt'
+      - 'scripts/install_offline.py'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          architecture: 'x64'
+      - name: Build wheels from PyPI
+        run: python -m pip wheel --wheel-dir bundle/wheels -r requirements-dev.txt
+      - name: Record package provenance and checksums
+        shell: python
+        run: |
+          import hashlib, json, os, platform
+          from pathlib import Path
+          root = Path('bundle')
+          manifest = {'python': '3.14', 'platform': 'win-amd64', 'commit': os.environ['GITHUB_SHA'],
+                      'runtime': platform.python_version(), 'files': {}}
+          for name in ('requirements.txt', 'requirements-dev.txt'):
+              (root / name).write_bytes(Path(name).read_bytes())
+          for file in sorted(root.rglob('*')):
+              if file.is_file():
+                  manifest['files'][file.relative_to(root).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
+          (root / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+      - name: Verify an offline installation and run tests
+        run: |
+          python -m venv offline-test
+          offline-test/Scripts/python.exe scripts/install_offline.py bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          offline-test/Scripts/python.exe -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geonet-windows-python314
+          path: bundle/
+          retention-days: 7

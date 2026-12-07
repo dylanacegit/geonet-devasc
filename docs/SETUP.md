@@ -9,6 +9,22 @@ Run these commands from the repository root on Windows with Python 3.12 or newer
 
 Open http://127.0.0.1:8080. Setup installs dependencies, creates `.env` only if it is missing, and runs the tests. It never overwrites existing credentials. If PowerShell blocks scripts, run the equivalent commands in README.md rather than changing the computer's security policy.
 
+## Offline dependency installation on Windows
+
+For 64-bit Windows with Python 3.14, the **Windows offline dependencies** GitHub Actions workflow builds wheels from the package registry, installs them in a fresh offline virtual environment, runs the Python tests, and uploads `geonet-windows-python314`. Download that artifact from a successful run in this private repository while signed in to GitHub. Artifacts expire after seven days; rerun the workflow when needed. Obtain the archive only from this project's Actions run.
+
+Extract the archive into `.local/offline-deps`, so that `manifest.json`, `requirements-dev.txt`, and `wheels/` are directly inside that directory. Then run:
+
+```powershell
+python -m venv .venv
+./.venv/Scripts/python.exe scripts/install_offline.py .local/offline-deps
+if (-not (Test-Path -LiteralPath '.env')) { Copy-Item -LiteralPath '.env.example' -Destination '.env' }
+./.venv/Scripts/python.exe -m unittest discover -s tests -v
+./scripts/start.ps1 -Demo
+```
+
+The installer checks the platform, virtual environment, manifest hashes, and wheel list, then calls pip with `--no-index`. Checksums detect damaged or altered files relative to the manifest; they are not an independent signature of its publisher. Keep the printed source commit with the verification evidence. The bundle supplies Python dependencies only; it does not install Python, Java, Jenkins, or live integration credentials. Demo mode uses labeled fixtures. Start without `-Demo` for live integrations.
+
 ## Geolocation
 
 No account key is required for the initial ipapi.co lookup attempt. Access still depends on the provider's current limits. Enter `8.8.8.8`, then `2606:4700:4700::1111`. A returned result proves that lookup only. Account restrictions and missing coordinates must be reported, not replaced with invented live data. Optional account key: `IPAPI_KEY` in `.env`.
