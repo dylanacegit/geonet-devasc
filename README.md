@@ -103,3 +103,6 @@ Use one feature branch per task, descriptive commits, and pull requests reviewed
 - [Formal Google Doc](https://docs.google.com/document/d/1M-qAz0fNZyrLT2wnoAVdCcKOdcTj6JVGjWInjxk_180)
 
 OpenStreetMap attribution remains visible on the map. Follow the [tile policy](https://operations.osmfoundation.org/policies/tiles/); the application has no bulk download or tile-prefetch feature.
+# Versioned milestones
+
+See [CHANGELOG.md](CHANGELOG.md) for actual changes and [docs/SETUP.md](docs/SETUP.md) for live integration requirements. Feature branches are merged through pull requests after automated tests. Tested `main` versions receive immutable annotated tags and GitHub prereleases; these are code milestones, not claims that external services were verified.

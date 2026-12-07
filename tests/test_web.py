@@ -24,6 +24,30 @@ class DashboardTests(unittest.TestCase):
     def test_lookup_rejects_missing_csrf(self):
         self.assertEqual(self.client.post("/api/lookup", json={"ip":"8.8.8.8"}).status_code, 403)
 
+    def test_non_ascii_csrf_is_rejected_without_server_error(self):
+        response = self.client.post("/api/lookup", json={}, headers={"X-CSRF-Token":"\u00e9"})
+        self.assertEqual(response.status_code, 403)
+
+    def test_oversized_payload_returns_json(self):
+        response = self.client.post("/api/lookup", json={"ip":"x" * 5000}, headers=self.headers)
+        self.assertEqual(response.status_code, 413)
+        self.assertIn("error", response.get_json())
+
+    def test_status_distinguishes_configuration_from_verification(self):
+        self.app.config.update(WEBEX_ACCESS_TOKEN="secret-token", WEBEX_ROOM_ID="private-room")
+        response = self.client.get("/api/status")
+        self.assertTrue(response.json["webex"]["configured"])
+        self.assertFalse(response.json["webex"]["verified"])
+        self.assertFalse(response.json["netconf"]["configured"])
+        self.assertNotIn(b"secret-token", response.data)
+        self.assertNotIn(b"private-room", response.data)
+
+    def test_health_does_not_claim_external_success(self):
+        result = self.client.get("/health").json
+        self.assertEqual(result["status"], "ok")
+        self.assertIn("version", result)
+        self.assertNotIn("webex", result)
+
     def test_lookup_rejects_non_object(self):
         response = self.client.post("/api/lookup", json=["8.8.8.8"], headers=self.headers)
         self.assertEqual(response.status_code, 400)

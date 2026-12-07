@@ -8,3 +8,5 @@ reports/
 .coverage
 *.log
 .DS_Store
+.local/
+*.war
