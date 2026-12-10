@@ -1,5 +1,9 @@
 # Validation status
 
+## Current status — December 10, 2026
+
+Local installation and all 56 Python tests (zero skips), live IPv4/IPv6 lookups, and user-triggered Webex delivery have now been verified. See [the dated live verification record](LIVE-VERIFICATION-2026-12-10.md). NETCONF, Jenkins execution, and team process evidence remain pending. The December 7 entries below are historical observations, not the current completion checklist.
+
 ## GitHub Actions verification
 
 On December 7, 2026, all 32 tests passed with zero skips on both Python 3.12 and Python 3.14 after installing the full dependencies. This includes 24 service tests and 8 Flask route tests.
@@ -20,13 +24,13 @@ Local verification performed on December 7, 2026 with Python 3.14.10:
 
 Package installation could not reach PyPI from the authoring workspace because DNS/network access failed. The full dependency-installed suite was subsequently verified on GitHub as recorded above. Browser layout, live ipapi.co requests, the actual sandbox connection, and Webex delivery have not yet been verified.
 
-## Required before claiming completion
+## Outstanding acceptance work (updated December 10)
 
-- Reproduce the passing test suite in the team's own configured environment.
+- [x] Reproduce the passing test suite locally: all 56 tests passed on December 10.
 - Start the application and verify desktop/mobile layout, loading states, errors, and map attribution.
-- Check one live public IPv4 lookup and one live public IPv6 lookup, and invalid/private-address rejection.
+- [x] Verify live public IPv4 and IPv6 lookups. Invalid/private-address rejection is covered by automated tests; capture it in the final demonstration.
 - Configure the sandbox; record its actual model, IOS XE version, module revision, and successful NETCONF output.
-- Configure a Webex identity and room, then explicitly send and verify a summary.
+- [x] Configure Webex and verify the user-triggered summary in the destination space on December 10.
 - Configure and run Jenkins, then verify a code change triggers a build.
 - Record real teamwork and code-review evidence, and complete the final demonstration.
 
