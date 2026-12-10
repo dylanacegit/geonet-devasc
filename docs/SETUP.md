@@ -48,14 +48,14 @@ No account key is required for the initial ipapi.co lookup attempt. Access still
 
 Use the separate [Jenkins guide](JENKINS.md). GitHub Actions and Jenkins are different systems. A green Actions run does not prove a Jenkins build occurred.
 
-## Evidence still needed for a complete live demonstration
+## Live demonstration evidence
 
 | Evidence | Record after successful verification |
 |---|---|
-| Live IPv4 and IPv6 lookup | |
+| Live IPv4 and IPv6 lookup | Verified December 10, 2026; see [live verification](LIVE-VERIFICATION-2026-12-10.md). |
 | Cisco device model / IOS XE release | |
 | Authorized NETCONF retrieval | |
-| User-triggered Webex message | |
+| User-triggered Webex message | Verified December 10, 2026, 12:30 PM Philippine time in GeoNet Project Demo. |
 | Jenkins job URL and successful build number | |
 | Team Scrum roles, sprint records and code reviews | |
 
