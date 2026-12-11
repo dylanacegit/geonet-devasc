@@ -5,7 +5,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $war = (Resolve-Path -LiteralPath $WarPath).Path
 $projectRoot = Split-Path $PSScriptRoot -Parent
-# Separate local Jenkins data; ignored by Git. Keep normal authentication/setup enabled.
 $env:JENKINS_HOME = Join-Path $projectRoot '.local/jenkins-home'
 New-Item -ItemType Directory -Force -Path $env:JENKINS_HOME | Out-Null
 Write-Host 'Jenkins: http://127.0.0.1:8081. Complete its normal setup wizard. Ctrl+C stops Jenkins.'

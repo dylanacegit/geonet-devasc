@@ -11,7 +11,7 @@ Open http://127.0.0.1:8080. Setup installs dependencies, creates `.env` only if 
 
 ## Offline dependency installation on Windows
 
-For 64-bit Windows with Python 3.14, the **Windows offline dependencies** GitHub Actions workflow builds wheels from the package registry, installs them in a fresh offline virtual environment, runs the Python tests, and uploads `geonet-windows-python314`. Download that artifact from a successful run in this private repository while signed in to GitHub. Artifacts expire after seven days; rerun the workflow when needed. Obtain the archive only from this project's Actions run.
+For 64-bit Windows with Python 3.14, the **Windows offline dependencies** GitHub Actions workflow builds wheels from the package registry, installs them in a fresh offline virtual environment, runs the Python tests, and uploads `geonet-windows-python314`. Download that artifact from a successful run while signed in to GitHub. Artifacts expire after seven days; rerun the workflow when needed. Obtain the archive only from this project's Actions run.
 
 Extract the archive into `.local/offline-deps`, so that `manifest.json`, `requirements-dev.txt`, and `wheels/` are directly inside that directory. Then run:
 
@@ -27,14 +27,14 @@ The installer checks the platform, virtual environment, manifest hashes, and whe
 
 ## Geolocation
 
-No account key is required for the initial ipapi.co lookup attempt. Access still depends on the provider's current limits. Enter `8.8.8.8`, then `2606:4700:4700::1111`. A returned result proves that lookup only. Account restrictions and missing coordinates must be reported, not replaced with invented live data. Optional account key: `IPAPI_KEY` in `.env`.
+No account key is required for the initial ipapi.co lookup attempt. Access still depends on the provider's current limits. Enter `8.8.8.8`, then `2606:4700:4700::1111`. The dashboard reports account restrictions and missing coordinates. Optional account key: `IPAPI_KEY` in `.env`.
 
 ## Cisco DevNet NETCONF
 
 1. Open https://developer.cisco.com/sandbox and sign in with your own Cisco account. Select the IOS XE sandbox available to your account. Follow its reservation/VPN instructions if required.
 2. Copy the **current** hostname, NETCONF port, username and password into `.env`. Do not use credentials copied from an old tutorial. Record the displayed model and software release in your report only after checking them.
 3. Obtain the SSH host fingerprint from a trusted sandbox source. Enroll the matching host key in the current user's SSH `known_hosts`. For a nonstandard port, the entry must identify `[hostname]:port`. Never accept an unverified `ssh-keyscan` output or disable host-key verification.
-4. Restart GeoNet and select **Retrieve interfaces**. The device must advertise `ietf-interfaces`. GeoNet sends NETCONF `get` only. An unsupported model or failed authentication is a real failure, not a successful demo.
+4. Restart GeoNet and select **Retrieve interfaces**. The device must advertise `ietf-interfaces`. GeoNet sends NETCONF `get` only. The dashboard reports unsupported models and authentication failures.
 5. Capture the interface table and time of retrieval. Do not show passwords, tokens or private account pages in the recording.
 
 ## Webex
@@ -48,15 +48,8 @@ No account key is required for the initial ipapi.co lookup attempt. Access still
 
 Use the separate [Jenkins guide](JENKINS.md). GitHub Actions and Jenkins are different systems. A green Actions run does not prove a Jenkins build occurred.
 
-## Evidence still needed for a complete live demonstration
+## Recorded verification
 
-| Evidence | Record after successful verification |
-|---|---|
-| Live IPv4 and IPv6 lookup | |
-| Cisco device model / IOS XE release | |
-| Authorized NETCONF retrieval | |
-| User-triggered Webex message | |
-| Jenkins job URL and successful build number | |
-| Team Scrum roles, sprint records and code reviews | |
+Live lookup, NETCONF retrieval, Webex delivery, and Jenkins build evidence are summarized in [VALIDATION.md](VALIDATION.md). Device software/module revisions and independent SSH fingerprint confirmation remain to be recorded. Test each integration again if its account, reservation, or connection settings change.
 
 The `/health` route confirms the local process only. `/api/status` reports configuration flags, never credentials and never an assertion that external connections have passed.

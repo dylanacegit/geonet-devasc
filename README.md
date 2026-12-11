@@ -1,28 +1,35 @@
 # GeoNet
 
-A Python dashboard for public-IP geolocation, a geographic map, read-only Cisco IOS XE interface retrieval, and user-requested Webex summaries.
+[![Python and browser tests](https://github.com/dylanacegit/geonet-devasc/actions/workflows/tests.yml/badge.svg)](https://github.com/dylanacegit/geonet-devasc/actions/workflows/tests.yml)
 
-IT26210 (DEVASC) academic project. This repository contains implementation code and automated tests. Live service validation and a running Jenkins job are separate setup milestones; their presence must not be inferred from the code alone.
+GeoNet is an IP geolocation and network information dashboard developed for **IT26210 – DEVASC** at the **University of Santo Tomas**. It combines public-IP lookup, an approximate geographic map, read-only network-device information, and Webex summaries in one local web application.
 
-## Selected stack
+**Repository:** https://github.com/dylanacegit/geonet-devasc
 
-| Area | Selection |
+## Features
+
+- Validate public IPv4 and IPv6 addresses and retrieve location, timezone, ASN, and network organization from ipapi.co.
+- Plot available coordinates with Leaflet and OpenStreetMap.
+- Retrieve interface information from an authorized Cisco IOS XE device using NETCONF and the `ietf-interfaces` YANG model.
+- Send the latest successful lookup to a configured Webex space when the user selects the send button.
+- Download the current lookup as JSON, including its source, application version, and mode.
+- Rehearse with labeled synthetic data without contacting ipapi.co, Cisco, or Webex.
+
+## Technology
+
+| Component | Technology |
 | --- | --- |
-| Language and dashboard | Python 3.12+, Flask, HTML/CSS/JavaScript |
-| Geolocation | ipapi.co HTTPS JSON API |
-| Map | Leaflet 1.9.4 and OpenStreetMap tiles |
-| Device integration | ncclient, NETCONF over SSH, ietf-interfaces YANG model |
-| Target lab | Cisco DevNet Catalyst 8000V / IOS XE sandbox |
-| Notifications | Webex Messaging API; one configured team space |
-| Local serving | Waitress bound to 127.0.0.1:8080 |
-| Version control | GitHub: https://github.com/dylanacegit/geonet-devasc |
-| Automated verification | Python unittest; Jenkinsfile; supplemental GitHub Actions |
-
-The exact IOS XE release is supplied by the selected sandbox and must be recorded from that active device. No installed version is assumed or fabricated.
+| Application | Python 3.12+, Flask, Waitress |
+| Browser interface | HTML, CSS, JavaScript, Leaflet 1.9.4 |
+| Geolocation | ipapi.co HTTPS REST API |
+| Map tiles | OpenStreetMap |
+| Network device | ncclient, NETCONF over SSH, `ietf-interfaces` |
+| Notifications | Webex Messaging REST API |
+| Verification | unittest, Playwright/Chromium, GitHub Actions, Jenkins |
 
 ## Run on Windows
 
-Install Python 3.12 or later and Git. From PowerShell:
+Install Python 3.12 or later and Git, then run these commands in PowerShell:
 
 ```powershell
 git clone https://github.com/dylanacegit/geonet-devasc.git
@@ -33,87 +40,100 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe run.py
 ```
 
-Open http://127.0.0.1:8080. Activating the virtual environment is optional when using the explicit Python path above. No PowerShell execution-policy change is needed.
+Open **http://127.0.0.1:8080**. The server runs on localhost with debug mode disabled. Copy the environment template only during initial setup; preserve an existing `.env` when updating.
 
-The application never starts a server during unit tests. It binds to localhost and does not enable debug mode. A secret session key is generated on each process start, so restarting clears existing browser sessions.
+### Rehearsal mode
 
-## Configure external integrations
+```powershell
+$env:GEONET_DEMO = 'true'
+.\.venv\Scripts\python.exe run.py
+```
 
-Edit the ignored `.env` file locally. Do not paste passwords or tokens into documentation, screenshots, commits, or pull requests.
+Try `8.8.8.8` or `2606:4700:4700::1111`. Use `8.8.4.4` to show a result without coordinates. The dashboard displays a demo banner, sample interfaces, and a notification preview. Leaflet assets and map tiles still require internet. To return to live mode, stop the server, set `$env:GEONET_DEMO = 'false'`, and restart it.
 
-### ipapi.co
+## Configure live services
 
-The application requests `https://ipapi.co/{ip}/json/`. Set `IPAPI_KEY` only when your account requires one. The response is bounded, the requested address is checked against the returned address, and absent coordinates are displayed as unavailable. This project does not guarantee a free quota or service availability.
+Enter settings in the local `.env` file, which is excluded from Git.
 
-### Cisco DevNet NETCONF
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `IPAPI_KEY` | Optional ipapi.co account key | Empty |
+| `NETCONF_HOST` | Authorized sandbox hostname | Empty |
+| `NETCONF_PORT` | NETCONF SSH port | `830` |
+| `NETCONF_USERNAME` | Sandbox username | Empty |
+| `NETCONF_PASSWORD` | Sandbox password | Empty |
+| `NETCONF_TIMEOUT` | Device timeout in seconds | `15` |
+| `WEBEX_ACCESS_TOKEN` | Authorized Webex bot or user token | Empty |
+| `WEBEX_ROOM_ID` | Destination Webex space | Empty |
+| `GEONET_DEMO` | Enable synthetic rehearsal data | `false` |
 
-1. Open https://developer.cisco.com/sandbox and select the Catalyst 8000V / IOS XE environment available to your account.
-2. Use its current host, NETCONF port, and authorized credentials in `.env`. Complete any reservation or VPN prerequisites shown for that environment.
-3. Verify the server SSH host-key fingerprint through the sandbox administrator or a trusted source, then enroll that key in the account's standard SSH `known_hosts` file. For a nonstandard port, the entry uses `[hostname]:port`. Do not blindly trust a scanned key or disable host-key verification.
-4. Restart GeoNet and select **Retrieve interfaces**. The application checks advertised `ietf-interfaces` support and uses a read-only NETCONF `get` request.
-5. Record the actual model, `show version` output obtained through an authorized session, supported module revision, and test date in the project evidence. The dashboard does not claim to discover the device software version.
+For NETCONF, use current Cisco DevNet reservation details and complete its VPN requirements if applicable. Verify the SSH fingerprint through a trusted source and enroll the key in your account's SSH `known_hosts` file. GeoNet keeps host-key verification enabled and only issues a read-only `get` operation.
 
-The request covers `interfaces` and the legacy `interfaces-state` container. Available state fields depend on the server's model revision and capabilities. Absent fields remain unavailable. No `edit-config`, commit, or configuration-writing operation is used.
+For Webex, add the bot or authorized user to the destination space. Complete a lookup, then select **Send summary to Webex**. If a send times out, check the space before retrying.
 
-### Webex
-
-Set `WEBEX_ACCESS_TOKEN` and `WEBEX_ROOM_ID`. The authenticated bot or user must have permission to post in that space. Perform a successful lookup, then select **Send summary to Webex**. The application sends the last successful result from its signed session rather than accepting arbitrary message text or destination IDs from the browser.
-
-Do not retry a timed-out notification before checking the space; the service might have accepted it before the connection timed out. Tests and CI never send live Webex messages.
+Restart GeoNet after changing configuration. See [setup instructions](docs/SETUP.md) for integration details and the Windows Python 3.14 offline installation option.
 
 ## Tests
+
+Run the Python suite:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-`test_services.py` can also run using the standard Python library alone. It verifies address validation, missing and mismatched provider data, notification behavior, XML parsing, model checks, and read-only connection behavior using mocked transports. `test_web.py` requires Flask and python-dotenv and covers HTTP routes, request validation, host restrictions, signed-session behavior, and unconfigured integrations.
+The suite contains **57 tests** covering address validation, HTTP handling, NETCONF serialization/parsing, Webex requests, session protection, routes, exports, and demo isolation. External transports are mocked.
 
-A skipped route suite is not full verification. Install all dependencies before assessing the complete application. See `docs/VALIDATION.md` for the actual verification status of this initial delivery.
-
-## Jenkins setup
-
-1. Use a Jenkins agent with Python 3.12+ and Git. Install the Pipeline, Git, and JUnit plugins.
-2. Add repository checkout credentials in Jenkins Credentials for this private repository. Never embed a token in the repository URL or Jenkinsfile.
-3. Create a **Pipeline** job and choose **Pipeline script from SCM > Git**. Set this repository's clone URL, credentials, the branch to test, and script path `Jenkinsfile`.
-4. Run **Build Now** once. The Jenkinsfile sets SCM polling approximately every five minutes, which can work without exposing a local Jenkins server to the internet.
-5. Verify checkout, dependency installation, unit and route tests, and archived JUnit results. Retain the build number and tested commit SHA as evidence.
-
-The pipeline has no deployment stage and never reads `.env` from the repository. A local Jenkins instance has not been provisioned by adding this file. The GitHub Actions workflow is a supplemental check, not a replacement for the required Jenkins demonstration.
-
-## Collaboration
-
-Use one feature branch per task, descriptive commits, and pull requests reviewed by another team member before merging. Track the proposed backlog in `docs/BACKLOG.md`. Only record actual sprint meetings, reviews, and member contributions in the final report; do not retrospectively invent activity.
-
-## Scope boundaries
-
-- One manually entered public IPv4 or IPv6 address per lookup.
-- Approximate geographic plotting, not physical network topology discovery.
-- One authorized sandbox device; read-only interface information.
-- One explicitly configured Webex destination and a manual send action.
-- Local academic deployment; no user-account system, scanning, persistent lookup history, or enterprise scaling claims.
-- Internet access is needed for ipapi.co, Leaflet CDN assets, OpenStreetMap tiles, Webex, and a remote sandbox.
-
-## Documentation
-
-- [Final objectives, scope, and limitations](docs/OBJECTIVES_AND_SCOPE.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Backlog](docs/BACKLOG.md)
-- [Validation status](docs/VALIDATION.md)
-- [Formal Google Doc](https://docs.google.com/document/d/1M-qAz0fNZyrLT2wnoAVdCcKOdcTj6JVGjWInjxk_180)
-
-OpenStreetMap attribution remains visible on the map. Follow the [tile policy](https://operations.osmfoundation.org/policies/tiles/); the application has no bulk download or tile-prefetch feature.
-# Versioned milestones
-
-See [CHANGELOG.md](CHANGELOG.md) for actual changes and [docs/SETUP.md](docs/SETUP.md) for live integration requirements. Feature branches are merged through pull requests after automated tests. Tested `main` versions receive immutable annotated tags and GitHub prereleases; these are code milestones, not claims that external services were verified.
-
-For a labeled rehearsal without Cisco/Webex credentials:
+The browser suite contains **6 Chromium tests**. To run it locally, also install Node.js/npm and the browser dependencies:
 
 ```powershell
-./scripts/setup.ps1
-./scripts/start.ps1 -Demo
+.\.venv\Scripts\python.exe -m pip install 'playwright>=1.50,<2'
+.\.venv\Scripts\python.exe -m playwright install chromium
+npm install --prefix .local/browser-assets --no-save leaflet@1.9.4
+.\.venv\Scripts\python.exe -m unittest discover -s e2e -v
 ```
 
-Demo mode uses synthetic fixtures for three sample addresses, parses local YANG-model XML and previews notifications without sending. Leaflet and map tiles still need internet; missing map assets do not block address details. `./scripts/start.ps1` starts live mode. Read the [video and version-control guide](docs/VIDEO_GUIDE.md) before recording.
+Browser tests use Flask in demo mode, Leaflet, and placeholder tiles. Screenshots are written to `reports/browser/`.
 
-The browser suite runs in GitHub Actions and checks actual Flask/JavaScript interaction with synthetic services and placeholder map tiles. Its screenshots are available in the workflow artifacts; they are UI test evidence, not proof of a live Cisco or Webex connection.
+## Continuous integration
+
+GitHub Actions runs the Python suite on Python 3.12 and 3.14 and runs the Chromium suite. Successful checks on `main` publish a versioned academic prerelease. A separate Windows workflow builds and verifies an offline dependency bundle.
+
+Jenkins checks out the source, installs dependencies, runs the Python suite, and publishes JUnit results. SCM polling checks for changes approximately every five minutes. The pipeline does not deploy the application. [Jenkins setup and evidence](docs/JENKINS.md) and [validation records](docs/VALIDATION.md) identify the revisions tested.
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `geonet/services.py` | IP lookup, HTTPS requests, Webex, NETCONF, XML parsing |
+| `geonet/web.py` | Flask routes, request validation, session handling |
+| `geonet/readiness.py` | Configuration status and application version |
+| `geonet/demo.py` | Synthetic rehearsal data |
+| `geonet/templates/`, `geonet/static/` | Dashboard and browser assets |
+| `tests/`, `e2e/` | Python and browser tests |
+| `scripts/` | Setup, startup, and offline installation helpers |
+| `docs/` | Architecture, setup, backlog, validation, presentation guide |
+| `Jenkinsfile`, `.github/workflows/` | Verification pipelines |
+
+## Team
+
+| Member | Role |
+| --- | --- |
+| Dylan Ace Eisley Garcia | Developer and Recorder |
+| Josh Charles Ong | Scrum Leader and QA |
+| Miguel Paolo Yanto | Developer |
+
+## Documentation and presentation
+
+- [Formal project documentation](https://docs.google.com/document/d/1M-qAz0fNZyrLT2wnoAVdCcKOdcTj6JVGjWInjxk_180/edit)
+- [Architecture and API routes](docs/ARCHITECTURE.md)
+- [Objectives and scope](docs/OBJECTIVES_AND_SCOPE.md)
+- [Product backlog](docs/BACKLOG.md)
+- [Video pitch guide](docs/VIDEO_GUIDE.md)
+- [Video description with repository link](docs/VIDEO_DESCRIPTION.md)
+- [Version history](CHANGELOG.md)
+
+## Limitations
+
+IP geolocation is approximate and does not identify a person's physical address. GeoNet inspects one configured lab device and does not scan networks, discover topology, or change device configuration. It has no user-account system or persistent lookup-history database and is intended for local academic use. API availability, quotas, map assets, and sandbox access depend on their providers.
+
+OpenStreetMap attribution appears on the map. Tile use follows the [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/).

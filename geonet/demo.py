@@ -1,4 +1,3 @@
-"""Explicitly synthetic rehearsal data. No external service is contacted here."""
 from datetime import datetime, timezone
 from ipaddress import ip_address
 from .services import ServiceError, public_ip, parse_interfaces, build_summary
@@ -20,7 +19,7 @@ def lookup(value):
 
 
 def device():
-    # Exercise the same YANG-aware parser as a live NETCONF response.
+
     xml = '''<data><interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
       <interface><name>GigabitEthernet1</name><description>DEMO management interface</description><enabled>true</enabled></interface>
       <interface><name>Loopback100</name><description>DEMO loopback</description><enabled>false</enabled></interface>

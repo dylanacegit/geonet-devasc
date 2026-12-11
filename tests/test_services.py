@@ -145,7 +145,6 @@ class NetconfTests(unittest.TestCase):
         device.get.assert_not_called()
 
     def test_get_request_serializes_netconf_filter_namespace(self):
-        """Exercise ncclient serialization, which a mocked get cannot validate."""
         from ncclient.operations.retrieve import Get
         from lxml import etree
 

@@ -1,4 +1,3 @@
-"""Configuration status only: configured never means a live connection was tested."""
 from pathlib import Path
 
 VERSION = (Path(__file__).resolve().parents[1] / "VERSION").read_text().strip()

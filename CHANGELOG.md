@@ -2,11 +2,18 @@
 
 Versions describe actual repository changes. They do not certify live service availability.
 
+## 0.3.2 - Submission documentation and source cleanup
+
+- Rewrote the README with installation, configuration, testing, architecture, team roles, and project links.
+- Added a video description containing the repository and formal documentation URLs.
+- Updated validation and Jenkins records to reflect completed checks and live demonstrations.
+- Removed source comments and docstrings while preserving application behavior and test coverage.
+
 ## 0.3.1 - NETCONF request namespace correction
 
 - Qualified the subtree filter with the NETCONF base namespace. The previous unqualified filter could be rejected by IOS XE with `unknown-element` after successful authentication and capability exchange.
 - Added a regression test through ncclient's actual get-request serializer, checking the filter namespace and both ietf-interfaces subtrees. The test reproduced the defect before the fix.
-- SSH host-key verification and read-only retrieval remain enabled. Live sandbox acceptance must be recorded separately after retesting.
+- SSH host-key verification and read-only retrieval remain enabled. The subsequent recorded sandbox retrieval returned 11 interfaces.
 
 ## 0.3.0 - Rehearsal and browser verification
 

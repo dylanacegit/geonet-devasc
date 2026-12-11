@@ -1,5 +1,3 @@
-"""Local-only Flask dashboard and JSON routes."""
-
 import hmac
 import os
 import secrets
@@ -100,7 +98,7 @@ def create_app(test_config=None):
 
     @app.post("/api/notify")
     def notify():
-        # Use only the signed session's last result, not arbitrary client-supplied message text.
+
         result = session.get("lookup")
         if not result:
             raise ServiceError("Complete a successful lookup before sending a summary.", 400)

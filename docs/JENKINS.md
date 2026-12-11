@@ -1,8 +1,8 @@
 # Jenkins setup and evidence
 
-This project includes a working pipeline definition; an installed Jenkins server and a successful Jenkins build are separate evidence requirements.
+Job GeoNet build #1 completed successfully on December 10, 2026, at commit `f9557ed684e6b12e1dec6c7102484409de856d21`. JUnit reported 56 passed, 0 failed, and 0 skipped. See [validation records](VALIDATION.md).
 
-1. Install a supported Java runtime (current Jenkins documentation requires Java 21 or later; check the exact release requirements), Git and Python 3.12 or newer on the Jenkins host.
+1. Install a Java runtime supported by your selected Jenkins release, Git and Python 3.12 or newer on the Jenkins host.
 2. Download the current stable Jenkins WAR from https://www.jenkins.io/download/ and verify its SHA-256 against the checksum linked by Jenkins. Keep the WAR outside version control.
 3. Start it from this repository:
 
@@ -17,8 +17,8 @@ If the `java` command on PATH hangs or selects an incompatible runtime, supply t
 ```
 
 4. Open http://127.0.0.1:8081. Follow the normal unlock wizard, install suggested plugins (including Git, Pipeline and JUnit), and create your own administrator. Do not record the unlock password or disable authentication. Jenkins uses port 8081 so GeoNet can keep port 8080.
-5. In Jenkins Credentials, add a GitHub credential that can read this **private** repository. Use your username and a fine-grained access token limited to repository Contents read access, or an appropriately scoped GitHub App credential. The ChatGPT connector login is not a credential available to Jenkins. Never put a token in the repository URL, Jenkinsfile or console commands.
-6. Create a **Pipeline** job named `GeoNet`. Choose **Pipeline script from SCM**, Git, repository `https://github.com/dylanacegit/geonet-devasc.git`, your stored credential, branch `*/main`, script path `Jenkinsfile`.
+5. Public repository checkout does not require a GitHub credential. An existing Jenkins job may retain its stored read-only credential. Keep tokens in Jenkins Credentials and out of clone URLs and pipeline code.
+6. Create a **Pipeline** job named `GeoNet`. Choose **Pipeline script from SCM**, Git, repository `https://github.com/dylanacegit/geonet-devasc.git`, credentials only if required, branch `*/main`, script path `Jenkinsfile`.
 7. Select **Build Now**. Confirm Checkout, Install dependencies and Unit and route tests succeed. Open **Test Result** for JUnit results. The pipeline installs a polling trigger after its first run and checks for changes approximately every five minutes.
 8. For the video, show a real feature branch/PR merge, then the corresponding Jenkins build and commit SHA. Keep the build URL/number in the report. If using a multibranch pipeline, install its GitHub branch-source plugin and configure branch discovery separately.
 

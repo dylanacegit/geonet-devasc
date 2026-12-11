@@ -1,4 +1,3 @@
-"""Install the CI-built Windows Python 3.14 wheel bundle into the current venv."""
 import hashlib
 import json
 from pathlib import Path
@@ -20,7 +19,7 @@ def main():
         file = (root / relative).resolve()
         if not file.is_relative_to(root) or hashlib.sha256(file.read_bytes()).hexdigest() != digest:
             raise SystemExit('Bundle checksum validation failed.')
-    # Reject unlisted wheels as well as altered files.
+
     actual = {p.relative_to(root).as_posix() for p in (root / 'wheels').glob('*') if p.is_file()}
     expected = {p for p in manifest['files'] if p.startswith('wheels/')}
     if actual != expected:
