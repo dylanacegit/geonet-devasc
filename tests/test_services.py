@@ -144,6 +144,33 @@ class NetconfTests(unittest.TestCase):
         self.assertEqual(error.exception.status, 422)
         device.get.assert_not_called()
 
+    def test_get_request_serializes_netconf_filter_namespace(self):
+        """Exercise ncclient serialization, which a mocked get cannot validate."""
+        from ncclient.operations.retrieve import Get
+        from lxml import etree
+
+        netconf_ns = "urn:ietf:params:xml:ns:netconf:base:1.0"
+        rpc = Mock()
+
+        def accept_request(node):
+            wire = etree.fromstring(etree.tostring(node))
+            self.assertEqual(wire.tag, f"{{{netconf_ns}}}get")
+            request_filter = wire.find(f"{{{netconf_ns}}}filter")
+            self.assertIsNotNone(request_filter, "filter must belong to the NETCONF base namespace")
+            self.assertEqual(request_filter.get("type"), "subtree")
+            self.assertEqual([child.tag for child in request_filter],
+                             [f"{{{IF_NS}}}interfaces", f"{{{IF_NS}}}interfaces-state"])
+            return Mock(data_xml=self.xml)
+
+        rpc._request.side_effect = accept_request
+        connector = MagicMock()
+        device = connector.return_value.__enter__.return_value
+        device.server_capabilities = [IF_NS]
+        device.get.side_effect = lambda **kwargs: Get.request(rpc, **kwargs)
+        self.assertEqual(len(inspect_device(self.config, connector=connector)["interfaces"]), 1)
+        rpc._request.assert_called_once()
+        device.edit_config.assert_not_called()
+
     def test_missing_credentials_does_not_connect(self):
         connector = Mock()
         with self.assertRaises(ServiceError):

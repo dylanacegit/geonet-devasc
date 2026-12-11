@@ -2,7 +2,13 @@
 
 Versions describe actual repository changes. They do not certify live service availability.
 
-## 0.3.0 — Rehearsal and browser verification
+## 0.3.1 - NETCONF request namespace correction
+
+- Qualified the subtree filter with the NETCONF base namespace. The previous unqualified filter could be rejected by IOS XE with `unknown-element` after successful authentication and capability exchange.
+- Added a regression test through ncclient's actual get-request serializer, checking the filter namespace and both ietf-interfaces subtrees. The test reproduced the defect before the fix.
+- SSH host-key verification and read-only retrieval remain enabled. Live sandbox acceptance must be recorded separately after retesting.
+
+## 0.3.0 - Rehearsal and browser verification
 
 - Added explicit synthetic demo mode with IPv4/IPv6 samples, missing-coordinate behavior, sample YANG XML and a Webex preview that never sends.
 - Added lookup JSON downloads with source, mode and version labels.
@@ -10,14 +16,14 @@ Versions describe actual repository changes. They do not certify live service av
 - Added HTTPS transport regression tests and a video/version-control guide.
 - Release tagging now also requires browser tests to pass.
 
-## 0.2.0 — Readiness and installation
+## 0.2.0 - Readiness and installation
 
 - Added version display and credential-free configuration status.
 - Handled malformed CSRF tokens and API HTTP errors consistently.
 - Added repeatable Windows setup/start scripts and live integration instructions.
 - Expanded configuration and route regression tests.
 
-## 0.1.0 — Initial application
+## 0.1.0 - Initial application
 
 - Flask dashboard, validated IPv4/IPv6 HTTPS lookups and Leaflet map.
 - Read-only NETCONF interface retrieval and user-triggered Webex summaries.

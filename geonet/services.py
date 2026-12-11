@@ -123,7 +123,8 @@ def send_webex(result, token, room_id, transport=None):
 
 
 IF_NS = "urn:ietf:params:xml:ns:yang:ietf-interfaces"
-IF_FILTER = (f'<filter type="subtree"><interfaces xmlns="{IF_NS}"/>'
+NETCONF_NS = "urn:ietf:params:xml:ns:netconf:base:1.0"
+IF_FILTER = (f'<filter xmlns="{NETCONF_NS}" type="subtree"><interfaces xmlns="{IF_NS}"/>'
              f'<interfaces-state xmlns="{IF_NS}"/></filter>')
 
 
