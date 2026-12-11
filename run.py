@@ -1,5 +1,3 @@
-"""Run the local lab application without debug mode or public network binding."""
-
 from geonet.web import create_app
 
 app = create_app()

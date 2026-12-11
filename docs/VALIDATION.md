@@ -1,47 +1,29 @@
-# Validation status
+# Validation records
 
-## GitHub Actions verification
+## Automated checks
 
-On December 7, 2026, all 32 tests passed with zero skips on both Python 3.12 and Python 3.14 after installing the full dependencies. This includes 24 service tests and 8 Flask route tests.
+| Revision or milestone | Result | Evidence |
+| --- | --- | --- |
+| Initial implementation, `edb7b2d` | 32 tests passed on Python 3.12 and 3.14 | [Run 47726851099](https://github.com/dylanacegit/geonet-devasc/actions/runs/47726851099) |
+| Readiness and setup | 39 tests passed on Python 3.12 and 3.14 | [Run 47728247206](https://github.com/dylanacegit/geonet-devasc/actions/runs/47728247206) |
+| Rehearsal, export, and packaging, `abb3638` | 56 Python tests per runtime and 6 Chromium tests passed | [Run 47782590962](https://github.com/dylanacegit/geonet-devasc/actions/runs/47782590962) |
+| Windows offline bundle, `abb3638` | Offline installation and 56 tests passed on the Windows runner | [Run 47782591524](https://github.com/dylanacegit/geonet-devasc/actions/runs/47782591524) |
+| NETCONF correction, `f8617e0` | Python and browser workflow succeeded; Python suite increased to 57 tests | [Run 48476102349](https://github.com/dylanacegit/geonet-devasc/actions/runs/48476102349) |
 
-- Tested application commit: `edb7b2d15176c9826cd801d9553ba9c1e00e0d9b`.
-- [GitHub Actions run 1](https://github.com/dylanacegit/geonet-devasc/actions/runs/47726851099).
-- Both dependency-installation and dependency-import checks passed.
+Python tests mock external transports. Browser tests run Flask and JavaScript in labeled demo mode with Leaflet and placeholder tiles. They cover IPv4/IPv6 lookup, invalid input, missing coordinates, interface output, notification previews, JSON export, and mobile layout.
 
-These tests use mocked external services. They establish automated application behavior, not live ipapi.co, NETCONF, Webex, or Jenkins connectivity.
+## Jenkins
 
-## Earlier local verification
+On December 10, 2026, job **GeoNet**, build **#1**, completed with **SUCCESS** for main commit `f9557ed684e6b12e1dec6c7102484409de856d21`. JUnit reported **56 passed, 0 failed, 0 skipped**. Checkout, dependency installation, and test reporting completed.
 
-Local verification performed on December 7, 2026 with Python 3.14.10:
+The build ran at `http://127.0.0.1:8081/job/GeoNet/1/`, accessible from the workstation. Its revision predates the NETCONF serializer regression test and is retained as a historical result.
 
-- 24 service unit tests passed using mocked HTTP and NETCONF dependencies.
-- 8 Flask route tests were discovered but skipped because Flask and python-dotenv were unavailable.
-- Python compilation and JavaScript syntax checks passed.
+## Live integration observations
 
-Package installation could not reach PyPI from the authoring workspace because DNS/network access failed. The full dependency-installed suite was subsequently verified on GitHub as recorded above. Browser layout, live ipapi.co requests, the actual sandbox connection, and Webex delivery have not yet been verified.
+Recorded project demonstrations include public IPv4/IPv6 lookup and maps, a received Webex summary, and read-only NETCONF retrieval after the namespace correction. The saved NETCONF output reports 11 interfaces. These observations are separate from mocked CI results.
 
-## Required before claiming completion
+The exact device-reported IOS XE version and YANG module revision were not captured. The sandbox key was enrolled through trust on first use; independent fingerprint confirmation is not recorded. Repeat live checks when the sandbox or credentials change.
 
-- Reproduce the passing test suite in the team's own configured environment.
-- Start the application and verify desktop/mobile layout, loading states, errors, and map attribution.
-- Check one live public IPv4 lookup and one live public IPv6 lookup, and invalid/private-address rejection.
-- Configure the sandbox; record its actual model, IOS XE version, module revision, and successful NETCONF output.
-- Configure a Webex identity and room, then explicitly send and verify a summary.
-- Configure and run Jenkins, then verify a code change triggers a build.
-- Record real teamwork and code-review evidence, and complete the final demonstration.
+## Final submission
 
-The presence of a Jenkinsfile or workflow definition is not evidence that a Jenkins job has run. GitHub Actions, when run, provides supplemental evidence only. No live credentials or messages are used by automated tests.
-# Versioned verification
-
-- v0.2.0: PR #1 passed its Python 3.12 and 3.14 checks (39 tests per runtime): https://github.com/dylanacegit/geonet-devasc/actions/runs/47728247206
-- v0.3.0 suite: 56 Python unit/route tests and 6 Chromium browser tests. Consult the corresponding PR checks and release workflow for executed results.
-- Browser checks use the real Flask server in explicit demo mode, the actual Leaflet library, and placeholder tiles. They cover IPv4/IPv6, invalid input, missing coordinates, preview, JSON export and mobile overflow. They do not establish live external-service success.
-- This workspace cannot currently download dependencies or Jenkins because outbound name resolution fails. No local Jenkins server or authenticated application connection to Cisco/Webex has been verified. Live evidence remains pending in SETUP.md.
-
-## Windows installation preparation, December 7, 2026
-
-- [Windows offline dependencies run 47782591524](https://github.com/dylanacegit/geonet-devasc/actions/runs/47782591524) succeeded for commit `abb3638bc6177c4f9f5ee259a509580f99aaf808`. A fresh Windows Python 3.14 virtual environment installed the generated wheels with no package-index access and passed all 56 Python tests. This ran on GitHub's runner, not the team's laptop.
-- [Python and browser verification run 47782590962](https://github.com/dylanacegit/geonet-devasc/actions/runs/47782590962) also succeeded for that commit.
-- The local Java executable `C:\Program Files\Java\jdk-25\bin\java.exe` reported JDK 25.0.1. The generic PATH launcher hung, so the Jenkins start script accepts an explicit Java path.
-- Cisco's authenticated reservation portal displayed an active Catalyst 8000v Always On reservation, hostname `devnetsandboxiosxec8k.cisco.com`, NETCONF port 830, and advertised IOS XE release 17.12.02. This records portal information only; device capabilities, actual device-reported release, trusted SSH host key, and NETCONF output remain unverified. Reservation credentials are temporary and must stay out of Git.
-- Local dependency installation remains pending: the browser download security check could not complete after the browser connection disconnected. No dependency download, credential installation, or local Jenkins build is claimed from that attempt.
+The [Actions page](https://github.com/dylanacegit/geonet-devasc/actions) identifies the tested final commit. Keep the Jenkins build number and commit alongside its test count. The [video description](VIDEO_DESCRIPTION.md) includes the repository URL. Add the recording's published URL to the formal report when available.

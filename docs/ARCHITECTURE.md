@@ -19,6 +19,8 @@ The dashboard is served only on localhost. External REST integrations use HTTPS;
 | --- | --- | --- |
 | `/` | GET | Dashboard, session, and CSRF token |
 | `/health` | GET | Application health only; not external-service readiness |
+| `/api/status` | GET | Configuration flags and mode; no live connectivity check |
+| `/api/export` | GET | Download the last successful lookup as JSON |
 | `/api/lookup` | POST | Validate an IP and retrieve location attributes |
 | `/api/notify` | POST | Send the signed session's last result to the configured space |
 | `/api/device` | POST | Retrieve read-only interface inventory from the configured host |

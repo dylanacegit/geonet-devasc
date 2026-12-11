@@ -14,7 +14,7 @@
   <header><a class="brand" href="/">Geo<span>Net</span><small>NETWORK INSPECTION</small></a><span class="lab-tag">v{{ version }} &middot; Academic laboratory</span></header>
   <main>
     {% if demo_mode %}<aside class="demo-banner" role="note"><strong>DEMO MODE — SYNTHETIC DATA</strong><p>For rehearsal only. No geolocation API request, NETCONF connection, or Webex message is made. The map uses illustrative coordinates; map tiles still require internet access.</p><p>Try <code>8.8.8.8</code> or <code>2606:4700:4700::1111</code>. Use <code>8.8.4.4</code> to demonstrate missing coordinates.</p></aside>{% endif %}
-    <div class="intro"><p class="eyebrow">AN ADDRESS. A CLEARER PICTURE.</p><h1>Explore your network.</h1><p>Locate a public IP address and inspect your authorized lab device in one workspace.</p></div>
+    <div class="intro"><p class="eyebrow">IP GEOLOCATION AND DEVICE INFORMATION</p><h1>IP and network information</h1><p>Locate a public IP address and inspect your authorized lab device in one workspace.</p></div>
     <details class="panel setup-panel"><summary>Connection setup &amp; readiness</summary><p class="muted">Configured credentials do not confirm a successful connection. Live results appear only after an operation succeeds.</p><ul>{% for name in ['geolocation', 'netconf', 'webex'] %}<li><strong>{{ name|upper }}:</strong> {{ 'Configured; connection not verified' if readiness[name].configured else 'Setup required' }}. {{ readiness[name].detail }}</li>{% endfor %}</ul><p class="muted">Follow docs/SETUP.md in the repository. Keep passwords and tokens in the local .env file.</p></details>
     <section class="panel search-panel" aria-labelledby="lookup-heading">
       <h2 id="lookup-heading">Public IP lookup</h2>

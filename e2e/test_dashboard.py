@@ -1,8 +1,3 @@
-"""Browser integration tests against the real local app in explicit demo mode.
-
-Leaflet is served from its npm package and map tiles are test placeholders.
-No geolocation, Webex or Cisco network request is made.
-"""
 import json
 from pathlib import Path
 import threading

@@ -6,8 +6,6 @@ pipeline {
         timeout(time: 15, unit: 'MINUTES')
         skipDefaultCheckout(true)
     }
-    // Polling works when a local Jenkins server cannot receive GitHub webhooks.
-    // Configure Pipeline from SCM and run the job once to install this trigger.
     triggers { pollSCM('H/5 * * * *') }
     stages {
         stage('Checkout') { steps { checkout scm } }
@@ -39,5 +37,4 @@ pipeline {
             post { always { junit testResults: 'reports/*.xml', allowEmptyResults: false } }
         }
     }
-    // No automatic deployment or live notifications from CI.
 }

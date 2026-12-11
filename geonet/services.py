@@ -1,5 +1,3 @@
-"""Service logic. Import external clients lazily so pure unit tests stay offline."""
-
 from datetime import datetime, timezone
 from ipaddress import ip_address
 import math
@@ -42,7 +40,6 @@ def coordinate(value, limit):
 
 
 def request_json(method, url, **kwargs):
-    """HTTPS-only, bounded response, no redirects or automatic POST retries."""
     import requests
     if not url.startswith("https://"):
         raise ServiceError("External requests require HTTPS.", 500)
@@ -192,5 +189,5 @@ def inspect_device(config, connector=None):
     except ServiceError:
         raise
     except Exception as exc:
-        # Do not expose credentials, raw RPC responses, or transport details to the browser.
+
         raise ServiceError("NETCONF retrieval failed. Check sandbox access, credentials, and the verified SSH host key.") from exc
